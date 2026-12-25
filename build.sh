@@ -9,11 +9,24 @@ case "$arch" in
 esac
 tmp=$(mktemp -d "${TMPDIR:-/tmp}/ssd-monitor.XXXXXXXX")
 app="$tmp/SSDMonitor.app"
-mkdir -p "$app/Contents/MacOS"
+mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources"
+cp -X Icon.icns "$app/Contents/Resources/"
 cp -X Info.plist "$app/Contents/"
 plutil -lint "$app/Contents/Info.plist"
-xcrun swiftc -O -target "$arch-apple-macos14.0" Metrics.swift TopApps.swift Panel.swift main.swift -o "$app/Contents/MacOS/SSDMonitor"
-codesign --force --sign - "$app"
+binary="$app/Contents/MacOS/SSDMonitor"
+compile() {
+  xcrun swiftc -O -target "$1-apple-macos14.0" Metrics.swift TopApps.swift Panel.swift main.swift -o "$2"
+}
+if [[ "${1:-}" == --universal ]]; then
+  compile arm64 "$tmp/arm64"
+  compile x86_64 "$tmp/x86_64"
+  xcrun lipo -create "$tmp/arm64" "$tmp/x86_64" -output "$binary"
+  archs=$(xcrun lipo -archs "$binary")
+  [[ "$archs" == "arm64 x86_64" || "$archs" == "x86_64 arm64" ]] || exit 1
+else
+  compile "$arch" "$binary"
+fi
+codesign --force --options runtime --sign - "$app"
 codesign --verify --strict "$app"
 "$app/Contents/MacOS/SSDMonitor" --test
 

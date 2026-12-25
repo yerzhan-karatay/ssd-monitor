@@ -1,3 +1,5 @@
+<img align="left" src="docs/icon.png" width="84" alt="">
+
 # SSD Monitor
 
 See how much space is free on your Mac before macOS reclaims anything. The menu bar shows free storage, CPU usage and estimated RAM usage, from left to right.
@@ -19,11 +21,13 @@ The screenshots use sample data. No account, network service or third-party pack
 
 <br clear="right">
 
-## Install from source
+## Install on macOS 14 or later
 
-Requires macOS 14 or later and a recent Xcode installation with the macOS SDK. Open Xcode once to finish setup. Tested on Apple silicon. Intel support is unverified.
+The current release is source-only. These instructions use the latest code on the main branch. Tested on Apple silicon. The Intel build has not been tested on Intel hardware.
 
-Download and unzip the source, open Terminal in the extracted folder and run the installation command.
+1. Install Apple's Command Line Tools by running `xcode-select --install` in Terminal if you don't already have them. A recent Xcode installation also works.
+2. [Download the latest source](https://github.com/yerzhan-karatay/ssd-monitor/archive/refs/heads/main.zip) and unzip it.
+3. In Finder, Control-click the extracted folder and choose **Services → New Terminal at Folder**. Run the command below.
 
 ```sh
 ./build.sh --install

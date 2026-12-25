@@ -79,6 +79,7 @@ struct AppRow {
 final class Rankings: ObservableObject {
     @Published private(set) var cpu: [AppRow] = []
     @Published private(set) var ram: [AppRow] = []
+    @Published var byRAM = false
     @Published private(set) var ready = false
     private var sampling: Task<Void, Never>?
     private var icons: [String: NSImage] = [:]
@@ -146,14 +147,14 @@ final class Rankings: ObservableObject {
 
 struct TopApps: View {
     @ObservedObject var rankings: Rankings
-    @State private var byRAM = false
+    private var byRAM: Bool { rankings.byRAM }
     var body: some View {
         let rows = byRAM ? rankings.ram : rankings.cpu
         VStack(spacing: 6) {
             HStack {
                 Text("Top apps").font(.headline)
                 Spacer()
-                Picker("Rank by", selection: $byRAM) {
+                Picker("Rank by", selection: $rankings.byRAM) {
                     Text("CPU").tag(false)
                     Text("RAM").tag(true)
                 }.labelsHidden().pickerStyle(.segmented).controlSize(.small).frame(width: 116)
